@@ -176,10 +176,13 @@
       .js .reveal.d3.in { animation-delay: 0.24s; }
       @keyframes revealIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 
-      /* ---------- Full-screen hero: rotating typewriter slogans, changing scenes ---------- */
+      /* ---------- Rectangular hero banner: rotating typewriter slogans, changing scenes ----------
+         Full width, but deliberately shorter than the viewport (about two
+         thirds of the screen height) so the content below is already
+         visible, like a wide cinematic rectangle rather than a full page. */
       .hero {
         position: relative; overflow: hidden; isolation: isolate;
-        min-height: 100svh;
+        height: clamp(480px, 64svh, 680px);
         display: flex; flex-direction: column;
         background: var(--navy-950);
       }
@@ -202,14 +205,14 @@
       .hero-in {
         position: relative; width: 100%; flex: 1;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        text-align: center; padding: calc(var(--nav-h) + 30px) 22px 26px;
+        text-align: center; padding: calc(var(--nav-h) + 14px) 22px 30px;
       }
       .hero-slogan {
         font-family: "Sora", sans-serif; font-weight: 750; text-transform: uppercase;
         letter-spacing: 0.015em; line-height: 1.08; color: #fff;
-        font-size: clamp(1.5rem, 7.6vw, 6.1rem);
+        font-size: clamp(1.55rem, 6.4vw, 4.7rem);
         text-shadow: 0 2px 34px rgba(4,13,31,0.55);
-        /* Reserve both lines so typing/erasing never shifts the layout.
+        /* Reserve both lines so typing never shifts the layout.
            Letters are revealed in place (no cursor, no caret bar). */
         min-height: 2.16em;
       }
@@ -217,13 +220,13 @@
       .hero-slogan .tw-char.on { opacity: 1; transition: opacity 0.16s ease; }
       @keyframes sloganIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
       .hero-sub {
-        margin-top: 26px; max-width: 41rem; color: #d7e5f7; font-size: 1.08rem;
+        margin-top: 20px; max-width: 41rem; color: #d7e5f7; font-size: 1.05rem;
         text-shadow: 0 1px 18px rgba(4,13,31,0.8);
         animation: sloganIn 1.1s 0.15s cubic-bezier(0.22,0.8,0.3,1) both;
       }
       .hero-sub strong { color: #fff; }
       .hero-start {
-        margin-top: 22px; display: inline-flex; align-items: center; gap: 9px;
+        margin-top: 16px; display: inline-flex; align-items: center; gap: 9px;
         color: #fff; font-weight: 700; font-size: 0.98rem; text-decoration: none;
         padding: 10px 4px; border-bottom: 2px solid var(--cyan);
         text-shadow: 0 1px 14px rgba(4,13,31,0.8);
@@ -231,31 +234,36 @@
         animation: sloganIn 1.1s 0.3s cubic-bezier(0.22,0.8,0.3,1) both;
       }
       .hero-start:hover { color: var(--cyan); gap: 14px; }
-      .hero-foot { position: relative; width: 100%; padding: 0 22px calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-      /* Long category pill bar */
+      /* Static blue category bar under the hero: it never highlights or
+         follows the rotating slogan/scene — every category looks the same. */
+      .cat-bar-wrap { position: relative; z-index: 5; margin-top: -34px; margin-bottom: 28px; }
       .cat-bar {
-        display: flex; align-items: stretch; justify-content: space-between;
-        background: linear-gradient(92deg, #1d5fd6 0%, var(--blue) 38%, #1d9db8 100%);
-        border-radius: 999px; padding: 7px;
-        box-shadow: 0 24px 48px -18px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.28);
+        display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px;
+        padding: 6px; border-radius: 999px;
+        background: linear-gradient(90deg, #1d5fe0 0%, var(--blue) 34%, #1f8fc4 74%, #1599b8 100%);
+        box-shadow: 0 22px 44px -18px rgba(20, 110, 220, 0.65);
       }
       .cat-bar a {
         flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center;
-        color: rgba(255,255,255,0.88); text-decoration: none; text-align: center;
-        font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.8rem;
-        letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
-        padding: 13px 10px; min-height: 48px; border-radius: 999px;
-        transition: background 0.3s ease, color 0.3s ease;
+        color: #eaf4ff; text-decoration: none; white-space: nowrap;
+        font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.78rem;
+        letter-spacing: 0.14em; text-transform: uppercase;
+        padding: 13px 14px; min-height: 46px; border-radius: 999px;
+        transition: background 0.25s ease, color 0.25s ease;
       }
-      .cat-bar a:hover { color: #fff; background: rgba(255,255,255,0.16); }
-      /* Static category navigation: no active state follows the hero animation. */
-      @media (max-width: 900px) {
-        .cat-bar { flex-wrap: wrap; border-radius: 30px; padding: 8px; }
-        .cat-bar a { flex: 1 1 30%; font-size: 0.74rem; padding: 12px 6px; }
+      .cat-bar a:hover { background: rgba(4, 13, 31, 0.3); color: #fff; }
+      @media (max-width: 720px) {
+        .cat-bar-wrap { margin-top: -28px; margin-bottom: 22px; }
+        .cat-bar { border-radius: 26px; padding: 5px; }
+        .cat-bar a {
+          flex: 1 1 31%; font-size: 0.68rem; letter-spacing: 0.07em;
+          padding: 11px 4px; min-height: 44px;
+        }
       }
-      @media (max-width: 420px) {
-        .cat-bar a { flex-basis: 46%; }
-        .hero-sub { font-size: 1rem; }
+      @media (max-width: 720px) {
+        .hero { height: clamp(430px, 60svh, 540px); }
+        .hero-slogan { font-size: clamp(1.45rem, 7.8vw, 2.2rem); }
+        .hero-sub { font-size: 1rem; margin-top: 16px; }
       }
 
       /* Buttons (used across pages) */
@@ -616,17 +624,17 @@
             <p class="hero-sub"><strong>MCP agents, RAG chatbots and internal web apps</strong> — small, measurable pilots instead of oversized systems, built in Italy for clients worldwide.</p>
             <a class="hero-start" href="#contact">Start a project <span aria-hidden="true">→</span></a>
           </div>
+        </div>
 
-          <div class="wrap hero-foot">
-            <nav class="cat-bar" aria-label="Areas of work">
-              <a href="#services/mcp">MCP Agents</a>
-              <a href="#services/rag">RAG Chatbots</a>
-              <a href="#services/webapps">Web Apps</a>
-              <a href="#services/ml">ML Evaluation</a>
-              <a href="#about/skills">Power BI</a>
-              <a href="#about/skills">SQL</a>
-            </nav>
-          </div>
+        <div class="wrap cat-bar-wrap">
+          <nav class="cat-bar" aria-label="Service categories">
+            <a href="#services/mcp">MCP Agents</a>
+            <a href="#services/rag">RAG Chatbots</a>
+            <a href="#services/webapps">Web Apps</a>
+            <a href="#services/ml">ML Evaluation</a>
+            <a href="#services">Power BI</a>
+            <a href="#services">SQL</a>
+          </nav>
         </div>
 
         <div class="marquee" aria-hidden="true">
@@ -1351,7 +1359,7 @@
           observeReveals();
         }
 
-        /* ---------- Hero scenes: background crossfade (category bar stays static) ---------- */
+        /* ---------- Hero scenes: background crossfade ---------- */
         var scenes = Array.prototype.slice.call(document.querySelectorAll('[data-scene]'));
         var SCENE_MS = 8200;
         var idx = 0, timer = null, paused = false;
@@ -1384,12 +1392,13 @@
           touchX = null;
         }, { passive: true });
 
-        /* ---------- Hero slogans: typewriter rotation, no cursor ----------
-           Each slogan is typed letter by letter, held readable, erased
-           letter by letter, then the next one is typed the same way.
-           Letters are revealed in place, so the layout never shifts and
-           there is no caret or writing bar. The category bar below is
-           plain navigation and does not follow this rotation. */
+        /* ---------- Hero slogans: entrance-only typewriter, no cursor ----------
+           Each slogan is typed in letter by letter, held just long enough
+           to be read, then disappears instantly: there is no erasing
+           animation and no empty gap. In the very same tick the next
+           slogan starts typing, so its first letter is already on screen
+           the instant the previous slogan vanishes. Letters are revealed
+           in place, so the layout never shifts and there is no caret. */
         var sloganEl = document.getElementById('hero-slogan');
         var SLOGANS = [
           ['Practical AI', 'for your business'],
@@ -1399,9 +1408,12 @@
           ['ML models,', 'measured honestly']
         ];
         if (sloganEl && !reduced) {
-          var sIdx = 0, twChars = [], twPos = 0, twMode = 'typing';
+          var TYPE_MS = 56;   /* per letter, entrance only */
+          var HOLD_MS = 1150; /* brief readable hold, then instant switch */
+          var sIdx = 0, twChars = [], twPos = 0;
           function buildSlogan(lines) {
             sloganEl.innerHTML = '';
+            sloganEl.setAttribute('aria-label', lines.join(' '));
             var wrap = document.createElement('span');
             wrap.setAttribute('aria-hidden', 'true');
             twChars = [];
@@ -1420,34 +1432,33 @@
           }
           function twStep() {
             if (current !== 'home' || document.hidden) {
-              setTimeout(twStep, 400);
+              setTimeout(twStep, 300);
               return;
             }
-            if (twMode === 'typing') {
+            if (twPos < twChars.length) {
+              twChars[twPos].classList.add('on');
+              twPos++;
               if (twPos < twChars.length) {
-                twChars[twPos].classList.add('on');
-                twPos++;
-                setTimeout(twStep, 62);
+                setTimeout(twStep, TYPE_MS);
               } else {
-                twMode = 'hold';
-                setTimeout(twStep, 3000);
+                /* Fully typed: brief hold, then swap with zero gap. */
+                setTimeout(swapSlogan, HOLD_MS);
               }
-            } else if (twMode === 'hold') {
-              twMode = 'erasing';
-              twStep();
-            } else if (twPos > 0) {
-              twPos--;
-              twChars[twPos].classList.remove('on');
-              setTimeout(twStep, 30);
-            } else {
-              sIdx = (sIdx + 1) % SLOGANS.length;
-              buildSlogan(SLOGANS[sIdx]);
-              twMode = 'typing';
-              setTimeout(twStep, 450);
             }
           }
+          function swapSlogan() {
+            if (current !== 'home' || document.hidden) {
+              setTimeout(swapSlogan, 300);
+              return;
+            }
+            /* Old slogan vanishes and the next one starts typing in the
+               same synchronous tick: no erasing, no empty frame. */
+            sIdx = (sIdx + 1) % SLOGANS.length;
+            buildSlogan(SLOGANS[sIdx]);
+            twStep();
+          }
           buildSlogan(SLOGANS[0]);
-          setTimeout(twStep, 550);
+          twStep();
         }
 
         /* ---------- Hero particle network canvas ---------- */
