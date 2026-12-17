@@ -210,11 +210,42 @@
         font-size: clamp(1.55rem, 6.4vw, 4.7rem);
         text-shadow: 0 2px 34px rgba(4,13,31,0.55);
         /* Reserve both lines so typing never shifts the layout.
-           Letters are revealed in place (no cursor, no caret bar). */
+           Letters are revealed in place (no cursor, no caret bar).
+           Slogan layers stack in one grid cell, so the outgoing slogan
+           can fade away underneath while the next one is already
+           typing in the exact same position — a continuous crossfade,
+           never an empty frame or a hard cut. */
         min-height: 2.16em;
+        display: grid; align-items: center; width: 100%;
       }
-      .hero-slogan .tw-char { opacity: 0; }
-      .hero-slogan .tw-char.on { opacity: 1; transition: opacity 0.16s ease; }
+      .hero-slogan .tw-layer {
+        grid-area: 1 / 1;
+        will-change: opacity, transform, filter;
+        animation: twSettle 0.95s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+      }
+      .hero-slogan .tw-layer.leaving {
+        pointer-events: none;
+        animation: twLeave 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+      @keyframes twSettle {
+        from { transform: translateY(10px); }
+        to { transform: translateY(0); }
+      }
+      @keyframes twLeave {
+        from { opacity: 1; filter: blur(0); transform: translateY(0); }
+        to { opacity: 0; filter: blur(12px); transform: translateY(-16px); }
+      }
+      .hero-slogan .tw-char {
+        display: inline-block; opacity: 0;
+        filter: blur(6px); transform: translateY(0.12em);
+      }
+      .hero-slogan .tw-char.on {
+        opacity: 1; filter: blur(0); transform: translateY(0);
+        transition:
+          opacity 0.42s ease,
+          filter 0.42s ease,
+          transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1);
+      }
       @keyframes sloganIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
       .hero-sub {
         margin-top: 20px; max-width: 41rem; color: #d7e5f7; font-size: 1.05rem;
@@ -1352,12 +1383,14 @@
         var hero = document.getElementById('hero');
 
         /* ---------- Hero slogans: entrance-only typewriter, no cursor ----------
-           Each slogan is typed in letter by letter, held just long enough
-           to be read, then disappears instantly: there is no erasing
-           animation and no empty gap. In the very same tick the next
-           slogan starts typing, so its first letter is already on screen
-           the instant the previous slogan vanishes. Letters are revealed
-           in place, so the layout never shifts and there is no caret. */
+           Each slogan is typed in letter by letter (each letter easing in
+           with a soft fade/blur/rise), held just long enough to be read,
+           then crossfaded out: the old layer fades, blurs and drifts up
+           while the next slogan is already typing in the same position,
+           stacked on top of it. There is no erasing animation, no empty
+           frame and no hard cut — one continuous, fluid motion. Letters
+           are revealed in place, so the layout never shifts and there is
+           no caret. */
         var sloganEl = document.getElementById('hero-slogan');
         var SLOGANS = [
           ['Practical AI', 'for your business'],
@@ -1367,13 +1400,14 @@
           ['ML models,', 'measured honestly']
         ];
         if (sloganEl && !reduced) {
-          var TYPE_MS = 56;   /* per letter, entrance only */
-          var HOLD_MS = 1150; /* brief readable hold, then instant switch */
-          var sIdx = 0, twChars = [], twPos = 0;
+          var TYPE_MS = 58;    /* per letter, entrance only */
+          var HOLD_MS = 1400;  /* readable hold, then the crossfade begins */
+          var LEAVE_MS = 1000; /* matches the .tw-layer.leaving animation */
+          var sIdx = 0, twChars = [], twPos = 0, twLayer = null;
           function buildSlogan(lines) {
-            sloganEl.innerHTML = '';
             sloganEl.setAttribute('aria-label', lines.join(' '));
             var wrap = document.createElement('span');
+            wrap.className = 'tw-layer';
             wrap.setAttribute('aria-hidden', 'true');
             twChars = [];
             lines.forEach(function (line, li) {
@@ -1386,7 +1420,10 @@
                 twChars.push(s);
               });
             });
+            /* Appended after any outgoing layer, so the new slogan
+               types in on top while the old one fades beneath it. */
             sloganEl.appendChild(wrap);
+            twLayer = wrap;
             twPos = 0;
           }
           function twStep() {
@@ -1400,7 +1437,7 @@
               if (twPos < twChars.length) {
                 setTimeout(twStep, TYPE_MS);
               } else {
-                /* Fully typed: brief hold, then swap with zero gap. */
+                /* Fully typed: brief hold, then crossfade to the next. */
                 setTimeout(swapSlogan, HOLD_MS);
               }
             }
@@ -1410,12 +1447,21 @@
               setTimeout(swapSlogan, 300);
               return;
             }
-            /* Old slogan vanishes and the next one starts typing in the
-               same synchronous tick: no erasing, no empty frame. */
+            /* The old slogan starts fading/blurring/drifting away and,
+               in the same tick, the next one starts typing over it:
+               the two overlap, so there is never a blank moment. */
+            var old = twLayer;
+            if (old) {
+              old.classList.add('leaving');
+              setTimeout(function () {
+                if (old.parentNode) old.parentNode.removeChild(old);
+              }, LEAVE_MS);
+            }
             sIdx = (sIdx + 1) % SLOGANS.length;
             buildSlogan(SLOGANS[sIdx]);
             twStep();
           }
+          sloganEl.innerHTML = '';
           buildSlogan(SLOGANS[0]);
           twStep();
         }
